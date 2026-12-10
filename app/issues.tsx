@@ -13,8 +13,8 @@ import {
 import { DatePill, StoryVisual } from "./issue";
 import { EASE, useTiming } from "./motion";
 import { ABOUT_HASH, issueHash, stories, type Story } from "./stories";
-import type { Book, Film } from "./personal-feeds";
-import { READING_HASH, WATCHING_HASH, GOODREADS_URL, LETTERBOXD_URL } from "./personal-links";
+import type { Book, BookReview, Film } from "./personal-feeds";
+import { READING_HASH, WATCHING_HASH, GOODREADS_URL, GOODREADS_REVIEWS_URL, LETTERBOXD_URL } from "./personal-links";
 
 const findStory = (hash: string) =>
   stories.find((story) => issueHash(story.slug) === hash) ?? null;
@@ -253,12 +253,67 @@ function StorySpread({ story, onClose }: { story: Story; onClose: () => void }) 
   );
 }
 
+function BookReviews({ reviews }: { reviews: BookReview[] }) {
+  const [expanded, setExpanded] = useState(false);
+  if (!reviews.length) return null;
+  const hasExcerpts = reviews.some((item) => /(?:\.{3}|…)\s*$/.test(item.review));
+  return (
+    <section aria-labelledby="book-reviews-heading" className="mt-10 border-t border-rule pt-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h3 id="book-reviews-heading" className="font-headline text-[26px]">recent reviews</h3>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] text-cobalt">
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls="book-review-list"
+            onClick={() => setExpanded((value) => !value)}
+            className="min-h-8 cursor-pointer underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+          >{expanded ? "collapse all" : "expand all"}</button>
+          <a href={GOODREADS_REVIEWS_URL} target="_blank" rel="noopener noreferrer" className="italic underline underline-offset-4">all reviews ↗</a>
+        </div>
+      </div>
+      {expanded && hasExcerpts && <p className="mt-2 text-[13px] italic text-espresso/65">longer reviews continue on goodreads.</p>}
+      <ul id="book-review-list" className="mt-2 divide-y divide-rule/70">
+        {reviews.map((item) => (
+          <li key={item.url} className="py-5">
+            <article>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2">
+                <div>
+                  <a href={item.url} target="_blank" rel="noopener noreferrer" data-cursor="read the review ↗" className="text-[18px] leading-6 hover:text-cobalt hover:underline">
+                    {item.title.toLowerCase()}
+                  </a>
+                  {item.author && <p className="mt-1 text-[14px] italic text-espresso/75">{item.author.toLowerCase()}</p>}
+                </div>
+                <div className="flex items-center gap-3 text-[13px]">
+                  {item.rating !== null && (
+                    <span role="img" aria-label={`${item.rating} out of 5 stars`} className="text-oxblood">
+                      {"★".repeat(Math.floor(item.rating))}{item.rating % 1 ? "½" : ""}
+                    </span>
+                  )}
+                  {item.reviewedAt && (
+                    <time dateTime={item.reviewedAt} className="font-type text-[11px] text-espresso/65">
+                      {new Date(item.reviewedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).toLowerCase()}
+                    </time>
+                  )}
+                </div>
+              </div>
+              <p className={`mt-3 whitespace-pre-line font-sans text-[14px] leading-[23px] text-espresso/85 ${expanded ? "" : "line-clamp-4"}`}>{item.review}</p>
+              <a href={item.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[13px] text-cobalt underline underline-offset-4">full review on goodreads ↗</a>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function PersonalSpread({
-  kind, books, films, onClose,
+  kind, books, films, bookReviews, onClose,
 }: {
   kind: "reading" | "watching";
   books: Book[];
   films: Film[];
+  bookReviews: BookReview[];
   onClose: () => void;
 }) {
   const reading = kind === "reading";
@@ -328,6 +383,7 @@ function PersonalSpread({
             ))}
           </ul>
         )}
+        {reading && <BookReviews reviews={bookReviews} />}
       </div>
     </Sheet>
   );
@@ -488,7 +544,7 @@ function subscribeToHash(onChange: () => void) {
   };
 }
 
-export function Issues({ books, films }: { books: Book[]; films: Film[] }) {
+export function Issues({ books, films, bookReviews }: { books: Book[]; films: Film[]; bookReviews: BookReview[] }) {
   // The address bar is the source of truth for which spread is open.
   const hash = useSyncExternalStore(
     subscribeToHash,
@@ -533,7 +589,7 @@ export function Issues({ books, films }: { books: Book[]; films: Film[] }) {
       {open === "about" ? (
         <AboutSpread key="spread" onClose={close} />
       ) : open === "reading" || open === "watching" ? (
-        <PersonalSpread key="spread" kind={open} books={books} films={films} onClose={close} />
+        <PersonalSpread key="spread" kind={open} books={books} films={films} bookReviews={bookReviews} onClose={close} />
       ) : open ? (
         <StorySpread key="spread" story={open} onClose={close} />
       ) : null}

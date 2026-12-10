@@ -1,8 +1,17 @@
 import { load } from "cheerio/slim";
 import { XMLParser } from "fast-xml-parser";
 import { GOODREADS_URL, LETTERBOXD_URL } from "./personal-links";
+import { parseGoodreadsReviews } from "./goodreads-widget";
 
 export type Book = { title: string; author: string; url: string; image: string };
+export type BookReview = {
+  title: string;
+  author: string;
+  url: string;
+  rating: number | null;
+  review: string;
+  reviewedAt: string | null;
+};
 export type Film = { title: string; url: string; image: string; year: string; rating: number | null; review: string };
 
 const MONTH = 60 * 60 * 24 * 30;
@@ -21,6 +30,24 @@ async function publicPage(url: string) {
   const response = await fetch(url, { next: { revalidate: MONTH }, signal: AbortSignal.timeout(6000) });
   if (!response.ok) throw new Error(`Public feed returned ${response.status}`);
   return response.text();
+}
+
+/** Goodreads' public embed exposes written reviews even when its HTML review
+ * pages redirect automated requests to sign-in. Refresh with the other shelves. */
+export async function getBookReviews(): Promise<BookReview[]> {
+  const url = new URL("https://www.goodreads.com/review/custom_widget/50509124.bookshelf");
+  url.search = new URLSearchParams({
+    widget_id: "webby_reviews",
+    shelf: "read", sort: "date_updated", order: "d", num_books: "20",
+    show_title: "1", show_author: "1", show_rating: "1", show_review: "1",
+    show_cover: "0", show_tags: "0",
+  }).toString();
+  try {
+    return parseGoodreadsReviews(await publicPage(url.href));
+  } catch (error) {
+    console.warn("Couldn't refresh the book reviews:", error);
+    return [];
+  }
 }
 
 /** Goodreads' public profile exposes current books even without its old RSS feed. */
