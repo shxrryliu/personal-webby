@@ -254,25 +254,13 @@ function StorySpread({ story, onClose }: { story: Story; onClose: () => void }) 
 }
 
 function BookReviews({ reviews }: { reviews: BookReview[] }) {
-  const [expanded, setExpanded] = useState(false);
   if (!reviews.length) return null;
-  const hasExcerpts = reviews.some((item) => /(?:\.{3}|…)\s*$/.test(item.review));
   return (
     <section aria-labelledby="book-reviews-heading" className="mt-10 border-t border-rule pt-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h3 id="book-reviews-heading" className="font-headline text-[26px]">recent reviews</h3>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] text-cobalt">
-          <button
-            type="button"
-            aria-expanded={expanded}
-            aria-controls="book-review-list"
-            onClick={() => setExpanded((value) => !value)}
-            className="min-h-8 cursor-pointer underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
-          >{expanded ? "collapse all" : "expand all"}</button>
-          <a href={GOODREADS_REVIEWS_URL} target="_blank" rel="noopener noreferrer" className="italic underline underline-offset-4">all reviews ↗</a>
-        </div>
+        <a href={GOODREADS_REVIEWS_URL} target="_blank" rel="noopener noreferrer" className="text-[14px] italic text-cobalt underline underline-offset-4">all reviews ↗</a>
       </div>
-      {expanded && hasExcerpts && <p className="mt-2 text-[13px] italic text-espresso/65">longer reviews continue on goodreads.</p>}
       <ul id="book-review-list" className="mt-2 divide-y divide-rule/70">
         {reviews.map((item) => (
           <li key={item.url} className="py-5">
@@ -297,7 +285,7 @@ function BookReviews({ reviews }: { reviews: BookReview[] }) {
                   )}
                 </div>
               </div>
-              <p className={`mt-3 whitespace-pre-line font-sans text-[14px] leading-[23px] text-espresso/85 ${expanded ? "" : "line-clamp-4"}`}>{item.review}</p>
+              <p className="mt-3 line-clamp-4 whitespace-pre-line font-sans text-[14px] leading-[23px] text-espresso/85">{item.review}</p>
               <a href={item.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[13px] text-cobalt underline underline-offset-4">full review on goodreads ↗</a>
             </article>
           </li>
