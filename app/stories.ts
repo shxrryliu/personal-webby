@@ -39,7 +39,7 @@ export const stories: Story[] = [
     org: "emerge career",
     orgUrl: "https://www.emergecareer.com",
     headline:
-      "100+ formerly incarcerated people coached into high-paying skilled-trades jobs",
+      "125+ formerly incarcerated people coached into high-paying skilled-trades jobs",
     body: [
       "creator of journey, our AI career coach, brought to life with voice AI.",
       "also: 2 hiring partnerships in the trucking industry, 1 design system, etc.",

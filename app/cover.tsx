@@ -408,7 +408,7 @@ export function Cover({ posts }: { posts: SubstackPost[] }) {
         <div className="flex flex-col gap-3.5 lg:absolute lg:left-14 lg:top-[calc(25.8vw+52px)] lg:z-20 lg:w-[clamp(236px,25.8vw,372px)]">
           <Row index={0} story="emerge-career" className="flex flex-col gap-0.5">
             <div className="font-display text-[104px] leading-[92px] tracking-[-0.04em] transition-colors duration-300 group-hover:text-mustard">
-              <CountUp to={100} suffix="+" delay={1.0} skip={reduced} className="proportional-nums" />
+              <CountUp to={125} suffix="+" delay={1.0} skip={reduced} className="proportional-nums" />
             </div>
             <p className="text-[17px] leading-6">
               justice-impacted students i personally coached into
