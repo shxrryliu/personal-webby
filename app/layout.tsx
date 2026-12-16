@@ -5,6 +5,7 @@ import {
   Courier_Prime,
 } from "next/font/google";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import { Agentation } from "agentation";
 import "./globals.css";
 
@@ -68,6 +69,7 @@ export default function RootLayout({
         className={`${bodoni.variable} ${caslon.variable} ${courier.variable} ${hand.variable} antialiased`}
       >
         {children}
+        <Analytics />
         {process.env.NODE_ENV === "development" && <Agentation />}
       </body>
     </html>
