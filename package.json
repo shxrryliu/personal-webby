@@ -10,6 +10,7 @@
     "convert-headshot": "node scripts/convert-headshot.mjs"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "agentation": "^3.1.2",
     "cheerio": "^1.2.0",
     "fast-xml-parser": "^5.12.1",
